@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taxesie"
+version = "0.0.1"
+requires-python = "~=3.12"
+dependencies = [
+    "ipykernel",
+    "pandas",
+    "pydantic",
+    "rich",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]  # This tells Python to look in 'src' for your code
+
+[tool.pyright]
+include = ["src"]
+extraPaths = ["src"]
+executionEnvironments = [
+  { root = "src" }
+]
