@@ -11,7 +11,9 @@ from taxies.transaction.quarantine import reconcile_4_week_losses_for_tickers
 
 
 EXIT_TAX_TICKERS = [
-    'EUN1'
+    'EUN1',
+    'EUN2',
+    'VDST',
 ]
 
 

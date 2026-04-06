@@ -114,6 +114,7 @@ class TaxResult(BaseModel):
     total_quarantined_deferred: Decimal = Decimal('0')
     total_proceeds: Decimal = Decimal('0')
     tax_due_estimated: Decimal = Decimal('0')
+    started_loss_carry_over: Decimal = Decimal('0')
     loss_carry_over: Decimal = Decimal('0')
 
     @classmethod
@@ -127,14 +128,22 @@ class TaxResult(BaseModel):
 
         net_before = gains - period_losses
         exemption = Decimal('1270.00')
-        taxable_after = max(Decimal('0'), net_before - exemption)
-        new_loss_carry_over = loss_carry_over
+        new_loss_carry_over = loss_carry_over 
 
         if net_before <= 0:
+            # Current year resulted in a net loss
             new_loss_carry_over += abs(net_before)
+            taxable_after = Decimal('0.00')
         else:
-            new_loss_carry_over = min(Decimal(0), new_loss_carry_over - taxable_after)
-            taxable_after = min(Decimal(0), taxable_after - new_loss_carry_over)
+            # Current year resulted in a net gain
+            # 2. Offset with Carry Over Loss first
+            used_loss = min(net_before, new_loss_carry_over)
+            new_loss_carry_over -= used_loss
+            
+            gain_after_loss_offset = net_before - used_loss
+            
+            # 3. Apply the annual exemption to the remaining gain
+            taxable_after = max(Decimal('0.00'), gain_after_loss_offset - exemption)
 
         return cls(
             name=name,
@@ -147,7 +156,8 @@ class TaxResult(BaseModel):
             total_quarantined_deferred=quarantined,
             total_proceeds=proceeds,
             tax_due_estimated=(taxable_after * Decimal('0.33')).quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN),
-            loss_carry_over=new_loss_carry_over,
+            started_loss_carry_over=loss_carry_over,
+            loss_carry_over=abs(new_loss_carry_over),
         )
 
     @field_serializer(

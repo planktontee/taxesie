@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
+from functools import cache
 import math
 from typing import Any, Optional
 
@@ -76,6 +77,7 @@ class T212Transaction(BaseModel, frozen=True):
         if v is None or pd.isna(v): return None
         return v
 
+    @cache
     def to_domain(self) -> Transaction:
         """Translates T212 specific state to the Baseline Transaction."""
         if self.action.is_purchase():
