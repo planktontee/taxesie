@@ -14,6 +14,16 @@ EXIT_TAX_TICKERS = [
     'EUN1',
     'EUN2',
     'VDST',
+    'VUSA',
+    'VUSD',
+    'FLXB',
+    'MSE',
+    'PMEU',
+    'PR1Y',
+    'SPGB 1.85 07/35',
+    'SPGB 3.45 07/66',
+    'EU 2.625 02/48',
+    'GGB 1.875 01/52',
 ]
 
 
